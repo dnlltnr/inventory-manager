@@ -43,6 +43,25 @@ def menu():
     print("4 - Exit")
     print()
 
+
+def print_items(items):
+    for i, item in enumerate(items, start=1):
+        print(f"{i} - {item}")
+
+
+def int_validation(number):
+    try:
+        number = int(number)
+    except ValueError:
+        return
+    return number
+
+
+def empty_items(items):
+    if not len(items):
+        return True
+
+
 def handle_choice(choice, inventory_manager):
     if choice == "1":
         item = input("Which item do you wish to add?\n")
@@ -51,31 +70,35 @@ def handle_choice(choice, inventory_manager):
 
     elif choice == "2":
         items = inventory_manager.show_items()
-        print(items)
+        if empty_items(items):
+            print("\nYour inventory is empty.")
+        else:
+            print_items(items)
 
     elif choice == "3":
         items = inventory_manager.show_items()
-        for i, item in enumerate(items, start=1):
-            print(f"{i} - {item}")
+        if empty_items(items):
+            print("\nYour inventory is empty.")
+        else:
+            print_items(items)
 
-        index = input("\nFor which item do you wish to add stock? (item order)\n")
-        try:
-            index = int(index)
-        except ValueError:
-            print(f"\n'{index}' is not a number.")
+        number = input("\nFor which item do you wish to add stock? (item order)\n")
+        index = int_validation(number)
+        if index == None:
+            print(f"\n'{number}' is not a number.")
             return
-        
-        amount = input("How much do you wish to stock?\n")
-        try:
-            amount = int(amount)
-        except ValueError:
-            print(f"\n'{amount}' is not a number.")
+
+        number = input("How much do you wish to stock?\n")
+        amount = int_validation(number)
+        if amount == None:
+            print(f"\n'{number}' is not a number.")
             return
         
         inventory_manager.add_stock(index, amount)
 
     else:
         print("\nInvalid input.")
+
 
 def main():
     inventory_manager = InventoryManager()
