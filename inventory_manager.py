@@ -25,6 +25,13 @@ class InventoryManager:
         new_item = Item(item)
         self.items.append(new_item)
 
+    def delete_item(self, index):
+        index -= 1
+        if 0 <= index < len(self.items):
+            del self.items[index]
+            return True
+        return False
+
     def show_items(self):
         return self.items.copy()
     
@@ -47,10 +54,11 @@ def menu():
     print("=== Inventory Manager ===")
     print()
     print("1 - Add item")
-    print("2 - Show items")
-    print("3 - Add stock for item")
-    print("4 - Remove stock for item")
-    print("5 - Exit")
+    print("2 - Delete item")
+    print("3 - Show items")
+    print("4 - Add stock for item")
+    print("5 - Remove stock for item")
+    print("6 - Exit")
     print()
 
 
@@ -77,15 +85,33 @@ def handle_choice(choice, inventory_manager):
         item = input("Which item do you wish to add?\n")
         inventory_manager.add_item(item)
         print("\nItem has been successfully added to your inventory.")
-
+    
     elif choice == "2":
         items = inventory_manager.show_items()
         if empty_items(items):
             print("\nYour inventory is empty.")
-        else:
-            print_items(items)
+            return
+        print_items(items)
+
+        number = input("\nWhich item do you wish to remove? (item order)\n")
+        index = int_validation(number)
+        if index is None:
+            print(f"\n'{number}' is not a number.")
+            return
+        
+        if not inventory_manager.delete_item(index):
+            print("\nThis item is not in your inventory.")
+            return
+        print("\nItem has been successfully deleted from your inventory.")
 
     elif choice == "3":
+        items = inventory_manager.show_items()
+        if empty_items(items):
+            print("\nYour inventory is empty.")
+            return
+        print_items(items)
+
+    elif choice == "4":
         items = inventory_manager.show_items()
         if empty_items(items):
             print("\nYour inventory is empty.")
@@ -95,19 +121,19 @@ def handle_choice(choice, inventory_manager):
 
         number = input("\nFor which item do you wish to add stock? (item order)\n")
         index = int_validation(number)
-        if index == None:
+        if index is None:
             print(f"\n'{number}' is not a number.")
             return
 
         number = input("How much do you wish to stock?\n")
         amount = int_validation(number)
-        if amount == None:
+        if amount is None:
             print(f"\n'{number}' is not a number.")
             return
         
         inventory_manager.add_stock(index, amount)
 
-    elif choice == "4":
+    elif choice == "5":
         items = inventory_manager.show_items()
         if empty_items(items):
             print("\nYour inventory is empty.")
@@ -117,13 +143,13 @@ def handle_choice(choice, inventory_manager):
         
         number = input("\nFor which item do you wish to remove stock? (item order)\n")
         index = int_validation(number)
-        if index == None:
+        if index is None:
             print(f"\n'{number}' is not a number.")
             return
 
         number = input("How much do you wish to remove?\n")
         amount = int_validation(number)
-        if amount == None:
+        if amount is None:
             print(f"\n'{number}' is not a number.")
             return
         
@@ -142,7 +168,7 @@ def main():
     while True:
         menu()
         choice = input("Choose an option: ")
-        if choice == "5":
+        if choice == "6":
             print("Exiting the application...")
             break
 
