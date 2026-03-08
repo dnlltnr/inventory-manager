@@ -11,9 +11,11 @@ class Item:
         self.count += amount
 
     def remove_stock(self, amount):
-        self.count -= amount
-        if self.count < 0:
-            self.count = 0
+        if amount > self.count:
+            return False
+        else:
+            self.count -= amount
+            return True
 
 class InventoryManager:
     def __init__(self):
@@ -32,6 +34,13 @@ class InventoryManager:
             item = self.items[index]
             item.add_stock(amount)
 
+    def remove_stock(self, index, amount):
+        index -= 1
+        if 0 <= index < len(self.items):
+            item = self.items[index]
+            result = item.remove_stock(amount)
+            return result
+
 
 def menu():
     print()
@@ -40,7 +49,8 @@ def menu():
     print("1 - Add item")
     print("2 - Show items")
     print("3 - Add stock for item")
-    print("4 - Exit")
+    print("4 - Remove stock for item")
+    print("5 - Exit")
     print()
 
 
@@ -79,6 +89,7 @@ def handle_choice(choice, inventory_manager):
         items = inventory_manager.show_items()
         if empty_items(items):
             print("\nYour inventory is empty.")
+            return
         else:
             print_items(items)
 
@@ -96,6 +107,31 @@ def handle_choice(choice, inventory_manager):
         
         inventory_manager.add_stock(index, amount)
 
+    elif choice == "4":
+        items = inventory_manager.show_items()
+        if empty_items(items):
+            print("\nYour inventory is empty.")
+            return
+        else:
+            print_items(items)
+        
+        number = input("\nFor which item do you wish to remove stock? (item order)\n")
+        index = int_validation(number)
+        if index == None:
+            print(f"\n'{number}' is not a number.")
+            return
+
+        number = input("How much do you wish to remove?\n")
+        amount = int_validation(number)
+        if amount == None:
+            print(f"\n'{number}' is not a number.")
+            return
+        
+        if not inventory_manager.remove_stock(index, amount):
+            print("\nNot enough items in stock for this action.")
+            return
+        print("\nItems has been successfully removed.")
+
     else:
         print("\nInvalid input.")
 
@@ -106,7 +142,7 @@ def main():
     while True:
         menu()
         choice = input("Choose an option: ")
-        if choice == "4":
+        if choice == "5":
             print("Exiting the application...")
             break
 
