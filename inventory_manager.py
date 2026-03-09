@@ -1,8 +1,10 @@
 
+import json
+
 class Item:
     def __init__(self, name):
         self.name = name
-        self.count = 0
+        self.count = 1
     
     def __repr__(self):
         return f"name: {self.name}, amount: {self.count}"
@@ -17,18 +19,49 @@ class Item:
             self.count -= amount
             return True
 
+
 class InventoryManager:
     def __init__(self):
         self.items = []
 
+    def save_inventory(self):
+        data = []
+
+        for item in self.items:
+            item_data = {
+                "name": item.name,
+                "count": item.count
+            }
+            data.append(item_data)
+        
+        with open("inventory.json", "w", encoding="utf-8") as file:
+            json.dump(data, file, indent=4)
+
+    def load_inventory(self):
+        data = []
+
+        try:
+            with open("inventory.json", "r", encoding="utf-8") as file:
+                data = json.load(file)
+        except FileNotFoundError:
+            pass
+
+        for item_data in data:
+            item = Item(item_data["name"])
+            item.count = item_data["count"]
+            self.items.append(item)
+
+
     def add_item(self, item):
         new_item = Item(item)
         self.items.append(new_item)
+        self.save_inventory()
 
     def delete_item(self, index):
         index -= 1
         if 0 <= index < len(self.items):
             del self.items[index]
+            self.save_inventory()
             return True
         return False
 
@@ -40,12 +73,16 @@ class InventoryManager:
         if 0 <= index < len(self.items):
             item = self.items[index]
             item.add_stock(amount)
+            self.save_inventory()
 
     def remove_stock(self, index, amount):
         index -= 1
         if 0 <= index < len(self.items):
             item = self.items[index]
             result = item.remove_stock(amount)
+            if result:
+                self.save_inventory()
+                
             return result
 
 
@@ -132,6 +169,7 @@ def handle_choice(choice, inventory_manager):
             return
         
         inventory_manager.add_stock(index, amount)
+        print("\nAction successfull")
 
     elif choice == "5":
         items = inventory_manager.show_items()
@@ -164,6 +202,7 @@ def handle_choice(choice, inventory_manager):
 
 def main():
     inventory_manager = InventoryManager()
+    inventory_manager.load_inventory()
 
     while True:
         menu()
