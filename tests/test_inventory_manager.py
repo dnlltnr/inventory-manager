@@ -1,5 +1,9 @@
+import sys
+import os
 
-from inventory_manager import InventoryManager
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+
+from inventory.manager import InventoryManager
 
 
 def test_add_item():

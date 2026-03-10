@@ -1,90 +1,5 @@
 
-import json
-
-class Item:
-    def __init__(self, name):
-        self.name = name
-        self.count = 1
-    
-    def __repr__(self):
-        return f"name: {self.name}, amount: {self.count}"
-
-    def add_stock(self, amount):
-        self.count += amount
-
-    def remove_stock(self, amount):
-        if amount > self.count:
-            return False
-        else:
-            self.count -= amount
-            return True
-
-
-class InventoryManager:
-    def __init__(self):
-        self.items = []
-
-    def save_inventory(self):
-        data = []
-
-        for item in self.items:
-            item_data = {
-                "name": item.name,
-                "count": item.count
-            }
-            data.append(item_data)
-        
-        with open("inventory.json", "w", encoding="utf-8") as file:
-            json.dump(data, file, indent=4)
-
-    def load_inventory(self):
-        data = []
-
-        try:
-            with open("inventory.json", "r", encoding="utf-8") as file:
-                data = json.load(file)
-        except FileNotFoundError:
-            pass
-
-        for item_data in data:
-            item = Item(item_data["name"])
-            item.count = item_data["count"]
-            self.items.append(item)
-
-    def add_item(self, item):
-        new_item = Item(item)
-        self.items.append(new_item)
-        self.save_inventory()
-
-    def delete_item(self, index):
-        index -= 1
-        if 0 <= index < len(self.items):
-            del self.items[index]
-            self.save_inventory()
-            return True
-        return False
-
-    def show_items(self):
-        return self.items.copy()
-    
-    def add_stock(self, index, amount):
-        index -= 1
-        if 0 <= index < len(self.items):
-            item = self.items[index]
-            item.add_stock(amount)
-            self.save_inventory()
-
-    def remove_stock(self, index, amount):
-        index -= 1
-        if 0 <= index < len(self.items):
-            item = self.items[index]
-            result = item.remove_stock(amount)
-            if result:
-                self.save_inventory()
-                
-            return result
-
-#------
+from .manager import InventoryManager
 
 def menu():
     print()
@@ -98,7 +13,6 @@ def menu():
     print("6 - Exit")
     print()
 
-#------
 
 def print_items(items):
     for i, item in enumerate(items, start=1):
@@ -126,7 +40,6 @@ def check_and_print_items(inventory_manager):
     print_items(items)
     return items
 
-#------
 
 def add_item_action(inventory_manager):
     item = input("Which item do you wish to add?\n")
@@ -198,7 +111,6 @@ def remove_stock_action(inventory_manager):
         return
     print("\nItems has been successfully removed.")
 
-#------
 
 actions = {
     "1": add_item_action,
@@ -208,7 +120,6 @@ actions = {
     "5": remove_stock_action
 }
 
-#------
 
 def handle_choice(choice, inventory_manager):
     action = actions.get(choice)
@@ -234,4 +145,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
